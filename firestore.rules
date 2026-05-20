@@ -1,0 +1,132 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == "jajsj2409@gmail.com"
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\\\-]+$');
+    }
+
+    // Validation blueprints for entities
+
+    function isValidUser(data) {
+      return data.uid is string && 
+             data.email is string && data.email.size() <= 200 &&
+             data.displayName is string && data.displayName.size() <= 200 &&
+             data.subscriptionType is string && data.subscriptionType.size() <= 100 &&
+             data.paymentStatus is string && data.paymentStatus.size() <= 100 &&
+             (data.get('vodafoneCashTx', '') is string || data.get('vodafoneCashTx', null) == null) &&
+             (data.get('igConnected', '') is string || data.get('igConnected', null) == null);
+    }
+
+    function isValidAudit(data) {
+      return data.id is string &&
+             data.userId is string &&
+             data.username is string && data.username.size() <= 100 &&
+             (data.get('displayName', '') is string || data.get('displayName', null) == null) &&
+             (data.get('avatarUrl', '') is string || data.get('avatarUrl', null) == null) &&
+             (data.get('bio', '') is string || data.get('bio', null) == null) &&
+             (data.get('followers', 0) is int || data.get('followers', null) == null) &&
+             (data.get('following', 0) is int || data.get('following', null) == null) &&
+             (data.get('brandIdentity', '') is string || data.get('brandIdentity', null) == null) &&
+             (data.get('growthPrediction', '') is string || data.get('growthPrediction', null) == null);
+    }
+
+    function isValidPlan(data) {
+      return data.id is string &&
+             data.userId is string &&
+             data.username is string &&
+             data.title is string && data.title.size() <= 200 &&
+             (data.get('strategy', '') is string || data.get('strategy', null) == null) &&
+             (data.get('projectedROI', '') is string || data.get('projectedROI', null) == null);
+    }
+
+    function isValidVideo(data) {
+      return data.id is string &&
+             data.userId is string &&
+             data.title is string && data.title.size() <= 200 &&
+             data.productDescription is string && data.productDescription.size() <= 2000 &&
+             data.ratio is string && (data.ratio == '16:9' || data.ratio == '9:16') &&
+             data.musicMood is string && data.musicMood.size() <= 200 &&
+             data.status is string && (data.status == 'draft' || data.status == 'rendering' || data.status == 'completed' || data.status == 'published') &&
+             (data.get('publishedTo', '') is string || data.get('publishedTo', null) == null);
+    }
+
+    function isValidTransaction(data) {
+      return data.id is string &&
+             data.userId is string &&
+             data.userEmail is string && data.userEmail.size() <= 200 &&
+             data.amount is number && data.amount > 0 &&
+             data.txCode is string && data.txCode.size() <= 100 &&
+             data.planName is string && data.planName.size() <= 100 &&
+             data.date is string && data.date.size() <= 50 &&
+             data.status is string && (data.status == 'Pending' || data.status == 'Approved' || data.status == 'Declined');
+    }
+
+    // Rules for each collection block
+
+    // 1. Users Collection
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if (isOwner(userId) && isValidUser(request.resource.data)) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // 2. Instagram Audits Collection
+    match /instagram_audits/{auditId} {
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid && isValidAudit(request.resource.data);
+      allow update: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin()) && isValidAudit(request.resource.data);
+      allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // 3. Marketing Plans Collection
+    match /marketing_plans/{planId} {
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid && isValidPlan(request.resource.data);
+      allow update: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin()) && isValidPlan(request.resource.data);
+      allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // 4. Video Campaigns Collection
+    match /video_campaigns/{videoId} {
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid && isValidVideo(request.resource.data);
+      allow update: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin()) && isValidVideo(request.resource.data);
+      allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // 5. Transactions Collection
+    match /transactions/{txId} {
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid && isValidTransaction(request.resource.data);
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+  }
+}

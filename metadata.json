@@ -1,0 +1,6 @@
+{
+  "name": "Tenvora Agent",
+  "description": "Premium multi-channel moonlight-themed workspace combining real-time grounded Instagram audits, automated Gmail agents, and interactive video storyboard synthesizers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

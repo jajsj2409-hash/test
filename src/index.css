@@ -1,0 +1,63 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-display: "Cairo", "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  background-color: #0b0f19;
+  color: #f1f5f9;
+  font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* Glassmorphism custom classes - Moonlight Darkness style */
+.glass-panel {
+  background: rgba(10, 14, 26, 0.75);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.glass-panel-glow {
+  background: rgba(8, 12, 22, 0.85);
+  backdrop-filter: blur(28px);
+  border: 1px solid rgba(147, 197, 253, 0.15); /* Soft Moonlight blue/silver border */
+  box-shadow: 0 0 35px rgba(147, 197, 253, 0.07), inset 0 0 12px rgba(255, 255, 255, 0.01);
+}
+
+.moon-glow-btn {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 20px rgba(148, 163, 184, 0.08);
+}
+
+.moon-glow-btn:hover {
+  border-color: rgba(147, 197, 253, 0.4);
+  box-shadow: 0 0 15px rgba(147, 197, 253, 0.2);
+}

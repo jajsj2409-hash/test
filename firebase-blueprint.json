@@ -1,0 +1,111 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Information about registered users and their tiers",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "subscriptionType": { "type": "string", "enum": ["Free tier", "Premium AI Booster", "Enterprise Omnichannel"] },
+        "paymentStatus": { "type": "string", "enum": ["Active", "Pending Verification", "Expired"] },
+        "vodafoneCashTx": { "type": "string" },
+        "igConnected": { "type": "string" }
+      },
+      "required": ["uid", "email", "displayName", "joinedAt", "subscriptionType", "paymentStatus"]
+    },
+    "InstagramAudit": {
+      "title": "Instagram Audit Result",
+      "description": "Persisted report from real-time Instagram account auditing",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "bio": { "type": "string" },
+        "followers": { "type": "integer" },
+        "following": { "type": "integer" },
+        "engagementRate": { "type": "number" },
+        "postsAnalyzedCount": { "type": "integer" },
+        "brandIdentity": { "type": "string" },
+        "growthPrediction": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "username", "createdAt"]
+    },
+    "MarketingPlan": {
+      "title": "Marketing Plan",
+      "description": "AI-generated marketing roadmap for indexed users",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "title": { "type": "string" },
+        "strategy": { "type": "string" },
+        "projectedROI": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "username", "title", "createdAt"]
+    },
+    "VideoCampaign": {
+      "title": "Video Campaign Storyboard",
+      "description": "Synthesized commercial promo timeline",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "productDescription": { "type": "string" },
+        "ratio": { "type": "string", "enum": ["16:9", "9:16"] },
+        "musicMood": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "rendering", "completed", "published"] },
+        "publishedTo": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "productDescription", "ratio", "musicMood", "status", "createdAt"]
+    },
+    "Transaction": {
+      "title": "Vodafone Cash Transaction Log",
+      "description": " Egyptian phone wallet transfer tokens",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "amount": { "type": "number" },
+        "txCode": { "type": "string" },
+        "planName": { "type": "string" },
+        "date": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Declined"] }
+      },
+      "required": ["id", "userId", "userEmail", "amount", "txCode", "planName", "date", "status"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles and subscription levels"
+    },
+    "instagram_audits/{auditId}": {
+      "schema": { "$ref": "#/entities/InstagramAudit" },
+      "description": "Audited instagram profile analytics history"
+    },
+    "marketing_plans/{planId}": {
+      "schema": { "$ref": "#/entities/MarketingPlan" },
+      "description": "Generated content playbooks & marketing blueprints"
+    },
+    "video_campaigns/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoCampaign" },
+      "description": "Synthesized film & video storyboards"
+    },
+    "transactions/{txId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Egyptian payment transaction auditing nodes"
+    }
+  }
+}
